@@ -27,17 +27,20 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 
-_EMAIL = re.compile(r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b")
-_PHONE_KR = re.compile(r"\b01[016789][-\s]?\d{3,4}[-\s]?\d{4}\b")
-_PHONE_INTL = re.compile(r"\+\d{1,3}[-\s]?\d{2,4}[-\s]?\d{3,4}[-\s]?\d{3,4}")
-_RRN = re.compile(r"\b\d{6}[-\s]?[1-4]\d{6}\b")
-_AWS_AKID = re.compile(r"\b(AKIA|ASIA)[0-9A-Z]{16}\b")
-_AWS_SECRET = re.compile(r"\b(?<![A-Za-z0-9/+=])[A-Za-z0-9/+=]{40}(?![A-Za-z0-9/+=])\b")
-_GH_TOKEN = re.compile(r"\b(ghp|gho|ghu|ghs|ghr)_[A-Za-z0-9_]{30,}\b")
-_GENERIC_TOKEN = re.compile(r"\b(sk-[A-Za-z0-9_-]{20,}|pat_[A-Za-z0-9_-]{20,})\b")
-_JWT = re.compile(r"\beyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\b")
-_CC_16 = re.compile(r"\b(?:\d[ -]?){13,19}\b")
+_W = r"A-Za-z0-9_"
+_START = rf"(?<![{_W}])"
+_END = rf"(?![{_W}])"
 
+_EMAIL = re.compile(rf"{_START}[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{{2,}}{_END}")
+_PHONE_KR = re.compile(rf"{_START}01[016789][-\s]?\d{{3,4}}[-\s]?\d{{4}}{_END}")
+_PHONE_INTL = re.compile(r"\+\d{1,3}[-\s]?\d{2,4}[-\s]?\d{3,4}[-\s]?\d{3,4}")
+_RRN = re.compile(rf"{_START}\d{{6}}[-\s]?[1-4]\d{{6}}{_END}")
+_AWS_AKID = re.compile(rf"{_START}(AKIA|ASIA)[0-9A-Z]{{16}}{_END}")
+_AWS_SECRET = re.compile(r"(?<![A-Za-z0-9/+])[A-Za-z0-9/+]{40}(?![A-Za-z0-9/+])")
+_GH_TOKEN = re.compile(rf"{_START}(ghp|gho|ghu|ghs|ghr)_[A-Za-z0-9_]{{30,}}")
+_GENERIC_TOKEN = re.compile(rf"{_START}(sk-[A-Za-z0-9_-]{{20,}}|pat_[A-Za-z0-9_-]{{20,}})")
+_JWT = re.compile(rf"{_START}eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+")
+_CC_16 = re.compile(rf"{_START}\d(?:[ -]?\d){{12,18}}{_END}")
 
 def _luhn_ok(num: str) -> bool:
     digits = [int(c) for c in num if c.isdigit()]
