@@ -872,6 +872,20 @@ AI_PROMPT_REDACT_PII=true     # 기본
 | JWT | `eyJ...` | `[REDACTED_JWT]` |
 | 신용카드 (Luhn 통과) | `4111 1111 ...` | `[REDACTED_CC]` |
 
+계약 (`backend/tests/test_redaction_contract.py` 가 고정 시드로 만든 입력 2만 건씩으로 확인):
+
+| 계약 | 지키는 것 |
+|------|-----------|
+| R1 | 위 표의 값이 영문자·숫자·밑줄과 붙어 있지 않으면 통째로 placeholder 하나가 된다. 한글 조사가 바로 붙어도(`010-1234-5678입니다`), `KEY=` 뒤에 와도 같다 |
+| R2 | 위 표의 값이 없는 텍스트는 그대로 나온다 |
+| R3 | 마스킹한 결과를 다시 마스킹해도 바뀌지 않는다 |
+
+계약이 보장하지 않는 것:
+
+- 위 표에 없는 종류(이름, 주소, 표에 없는 형식의 토큰)는 그대로 나간다
+- 영문자·숫자·밑줄에 바로 붙은 값(`id_AKIA...`, `x010-1234-5678`)은 가리지 않는다
+- 40자 영숫자는 AWS Secret 이 아니어도 가린다(예: git 커밋 해시)
+
 RAG retrieve는 원본 쿼리로 진행하고, LLM에 보내는 user message만 마스킹본을 사용. AI Insights 응답의 `redactions` 필드(`{kind: count}`)와 UI의 `redacted email:1` chip으로 무엇이 가려졌는지 즉시 확인.
 
 ### 8-2) Rate limit (abuse 보호)
